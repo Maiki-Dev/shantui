@@ -106,11 +106,12 @@ export async function initFleet() {
   const ftr = document.getElementById('ftr-fleet');
   if (ftr) ftr.innerHTML = machines.map((m) => `<li><a href="${ROUTE}${m.id}">${esc(m.name)}, ${esc(m.type.toLowerCase())}</a></li>`).join('');
 
-  // Filter tabs, with how many machines each holds
+  // Filter tabs, with how many machines each holds; a type with none has no tab
   const tabs = document.querySelectorAll('#tabs button');
   tabs.forEach((btn) => {
     const cat = btn.dataset.cat;
     const n = machines.filter((m) => cat === 'all' || m.cat === cat).length;
+    btn.hidden = !n && cat !== 'all';
     btn.insertAdjacentHTML('beforeend', `<span class="count">${n}</span>`);
     btn.addEventListener('click', () => {
       tabs.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));

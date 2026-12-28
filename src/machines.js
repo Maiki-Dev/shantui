@@ -11,6 +11,11 @@ export const types = {
   'Сэрээт ачигч': 'loader',
   'Замын индүү': 'roller',
   'Жижиг ачигч': 'loader',
+  'Бульдозер': 'bulldozer',
+  'Автогрейдер': 'grader',
+  'Дамп': 'dump',
+  'Миксер': 'mixer',
+  'Үйлдвэр': 'plant',
   'Бусад': 'other',
 };
 
