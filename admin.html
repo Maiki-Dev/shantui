@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админ — Жиндишин</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1D2328">
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="adm">
+<header class="hdr">
+  <div class="wrap hdr-row">
+    <a href="/" class="brand" aria-label="Shantui, сайт руу буцах">
+      <img class="brand-logo" src="/brand/logo-on-dark.png" width="528" height="100" alt="Shantui">
+    </a>
+    <div class="hdr-actions">
+      <a class="adm-hlink" href="/#fleet" target="_blank" rel="noopener">Сайтыг үзэх</a>
+      <button type="button" class="adm-hlink" id="logout" hidden>Гарах</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap adm-main">
+  <p id="loading" class="adm-note">Ачаалж байна…</p>
+
+  <section id="login" class="form-wrap adm-login" hidden>
+    <h1>Админ нэвтрэх</h1>
+    <form class="form" id="login-form" novalidate>
+      <div class="field">
+        <label for="password">Нууц үг</label>
+        <input class="in" id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-err">
+        <p class="err" id="login-err" role="alert"></p>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Нэвтрэх</button>
+    </form>
+  </section>
+
+  <section id="products" hidden>
+    <div class="adm-head">
+      <h1>Бүтээгдэхүүн <span class="adm-count" id="count"></span></h1>
+      <button type="button" class="btn btn-primary" id="add">Бүтээгдэхүүн нэмэх</button>
+    </div>
+    <p id="status" class="adm-status" role="status"></p>
+    <ul id="list" class="adm-list"></ul>
+  </section>
+</main>
+
+<dialog id="editor" class="adm-dialog" aria-labelledby="editor-title">
+  <form class="form" id="editor-form" novalidate>
+    <h2 id="editor-title"></h2>
+    <div class="field">
+      <label for="image">Зураг</label>
+      <img id="preview" class="adm-preview" alt="Сонгосон зураг" hidden>
+      <input class="in" id="image" name="image" type="file" accept="image/*" aria-describedby="e-image">
+      <p class="err" id="e-image"></p>
+    </div>
+    <div class="field">
+      <label for="name">Нэр</label>
+      <input class="in" id="name" name="name" type="text" maxlength="60" autocomplete="off" aria-describedby="e-name">
+      <p class="err" id="e-name"></p>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="price">Үнэ, ₮ <span class="opt">заавал биш</span></label>
+        <input class="in" id="price" name="price" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-price">
+        <p class="err" id="e-price"></p>
+      </div>
+      <div class="field">
+        <label for="type">Төрөл</label>
+        <select class="in" id="type" name="type" aria-describedby="e-type"></select>
+        <p class="err" id="e-type"></p>
+      </div>
+    </div>
+    <p class="adm-hint">Үнэ хоосон бол сайтад «Үнэ лавлана уу» гэж харагдана.</p>
+    <p class="err" id="editor-err" role="alert"></p>
+    <div class="adm-actions">
+      <button type="button" class="btn btn-ghost" data-close>Болих</button>
+      <button type="submit" class="btn btn-primary">Хадгалах</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="remover" class="adm-dialog" aria-labelledby="remover-title">
+  <h2 id="remover-title"></h2>
+  <p class="adm-hint">Сайтаас шууд алга болно. Буцаах боломжгүй.</p>
+  <p class="err" id="remover-err" role="alert"></p>
+  <div class="adm-actions">
+    <button type="button" class="btn btn-ghost" data-close>Болих</button>
+    <button type="button" class="btn adm-danger" id="remove">Устгах</button>
+  </div>
+</dialog>
+
+<script type="module" src="/src/admin.js"></script>
+</body>
+</html>

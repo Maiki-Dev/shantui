@@ -1,8 +1,12 @@
-import { machines, services } from './machines.js';
+import { machines as builtIn, services } from './machines.js';
+
+let machines = builtIn;
 
 const ROUTE = '#/tehnik/';
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const imgUrl = (m) => (m.img ? import.meta.env.BASE_URL + 'images/' + m.img : null);
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// photos uploaded in /admin are full paths, the original ones are file names in public/images
+export const imgUrl = (m) => (!m.img ? null : m.img.startsWith('/') ? m.img : import.meta.env.BASE_URL + 'images/' + m.img);
+export const priceText = (m) => (m.price ? String(m.price).replace(/\B(?=(\d{3})+$)/g, '\u202f') + '\u00a0₮' : 'Үнэ лавлана уу');
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 // form <select> uses the short name for parts
 const serviceValue = (t) => (t === 'Жинхэнэ сэлбэг' ? 'Сэлбэг' : t);
@@ -10,7 +14,7 @@ const serviceValue = (t) => (t === 'Жинхэнэ сэлбэг' ? 'Сэлбэг
 function photo(m, cls) {
   const url = imgUrl(m);
   return url
-    ? `<img class="${cls}" src="${url}" alt="${esc(m.name)}, ${esc(m.type.toLowerCase())}" loading="lazy" decoding="async">`
+    ? `<img class="${cls}" src="${esc(url)}" alt="${esc(m.name)}, ${esc(m.type.toLowerCase())}" loading="lazy" decoding="async">`
     : `<div class="${cls} ph-empty">${esc(m.name)} зураг</div>`;
 }
 
@@ -22,8 +26,9 @@ function card(m) {
     <div class="ph-wrap">${photo(m, 'ph' + (m.feat ? ' ph-wide' : ''))}${m.model ? '<span class="badge">3D загвартай</span>' : ''}</div>
     <div class="card-body">
       <div><h3>${esc(m.name)}</h3><p class="card-type">${esc(m.type)}</p></div>
-      <p class="card-spec">${esc(sentence(m.tag))}</p>
+      ${m.tag ? `<p class="card-spec">${esc(sentence(m.tag))}</p>` : ''}
     </div>
+    <p class="price${m.price ? '' : ' price-ask'}">${priceText(m)}</p>
   </a>`;
 }
 
@@ -38,7 +43,8 @@ function detail(m) {
   <header class="wrap d-head">
     <div>
       <h1 class="d-title" tabindex="-1">${esc(m.name)}</h1>
-      <p class="d-type">${esc(m.type)}, <strong>${esc(sentence(m.tag))}</strong></p>
+      <p class="d-type">${esc(m.type)}${m.tag ? `, <strong>${esc(sentence(m.tag))}</strong>` : ''}</p>
+      <p class="price d-price${m.price ? '' : ' price-ask'}">${priceText(m)}</p>
     </div>
     <div class="d-btns">
       <button type="button" class="btn btn-primary" data-quote="Худалдаа">Үнийн санал авах</button>
@@ -53,7 +59,7 @@ function detail(m) {
     <div class="d-img-wrap">${photo(m, 'd-img')}</div>
     ${m.credit ? `<figcaption>Жишээ зураг: <a href="${esc(m.credit.url)}" target="_blank" rel="noopener">${esc(m.credit.author)}</a>, ${esc(m.credit.license)}, Wikimedia Commons</figcaption>` : ''}
   </figure>
-  <section class="wrap d-body" aria-label="Тайлбар ба үзүүлэлт">
+  ${m.summary ? `<section class="wrap d-body" aria-label="Тайлбар ба үзүүлэлт">
     <div>
       <p class="d-summary">${esc(m.summary)}</p>
       <h2 class="d-sub">Хаана ашиглах вэ</h2>
@@ -63,7 +69,7 @@ function detail(m) {
       <h2 class="d-specs-h">Үзүүлэлт</h2>
       <dl class="d-specs">${m.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${specValue(v)}</dd></div>`).join('')}</dl>
     </div>
-  </section>
+  </section>` : ''}
   <section class="wrap d-services">
     <h2>${esc(m.name)}-тэй холбоотой үйлчилгээ</h2>
     <div class="d-svc-grid">
@@ -76,14 +82,27 @@ function detail(m) {
   </nav>`;
 }
 
-export function initFleet() {
+// The list saved in /admin; if the server can't answer, the one built into the site
+async function loadMachines() {
+  try {
+    const res = await fetch('/api/products', { signal: AbortSignal.timeout(6000) });
+    if (res.ok) machines = await res.json();
+  } catch { /* keep the built-in list */ }
+}
+
+export async function initFleet() {
   const grid = document.getElementById('fleet-grid');
   const view = document.getElementById('detail');
   const home = document.querySelectorAll('[data-home]');
   const form = document.getElementById('quote-form');
   const contact = document.getElementById('contact');
 
-  grid.innerHTML = machines.map(card).join('');
+  // Opened straight on a machine page: don't flash the home page while the list loads
+  if (location.hash.startsWith(ROUTE)) home.forEach((el) => { el.hidden = true; });
+  await loadMachines();
+
+  grid.innerHTML = machines.map(card).join('') || '<p>Одоогоор техник бүртгэгдээгүй байна.</p>';
+  document.querySelector('.plate').hidden = !machines.some((m) => m.id === 'tl-855');
   const ftr = document.getElementById('ftr-fleet');
   if (ftr) ftr.innerHTML = machines.map((m) => `<li><a href="${ROUTE}${m.id}">${esc(m.name)}, ${esc(m.type.toLowerCase())}</a></li>`).join('');
 

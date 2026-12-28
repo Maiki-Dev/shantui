@@ -1,0 +1,51 @@
+/* Админ хуудас — style.css-ийн token, товч, маягтын загвар дээр тулгуурлана */
+.adm { min-height: 100svh; }
+.adm-main { max-width: 960px; padding-block: 48px 96px; }
+.adm-hlink { padding: 10px 0; background: none; border: 0; color: var(--steel-light); font: 500 0.9375rem var(--sans); text-decoration: none; cursor: pointer; }
+.adm-hlink:hover { color: var(--on-dark); }
+.adm-note { color: var(--steel); }
+
+.adm-login { max-width: 420px; margin: 5vh auto 0; color: var(--on-dark); }
+.adm-login h1 { margin-bottom: 24px; font-size: var(--t-lg); }
+
+.adm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+.adm-head h1 { font-size: var(--t-xl); }
+.adm-count { color: var(--steel); font-weight: 500; }
+.adm-status { min-height: 1.6em; margin-block: 12px; color: var(--steel); }
+
+.adm-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.adm-item { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto auto; align-items: center; gap: 8px 20px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+.adm-item img, .adm-noimg { width: 112px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; background: var(--concrete-2); }
+.adm-item h2 { font-size: var(--t-md); overflow-wrap: anywhere; }
+.adm-type { color: var(--steel); font-size: 0.9375rem; }
+.adm-item .price { margin: 0; font-size: var(--t-base); white-space: nowrap; }
+.adm-btns { display: flex; gap: 4px; }
+.adm-btns button { min-height: 44px; padding: 0 12px; background: none; border: 0; border-radius: 3px; color: var(--ink); font: 500 0.9375rem var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.adm-btns button:hover { background: var(--concrete-2); }
+.adm-btns [data-remove] { color: var(--danger); }
+
+.adm-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 28px; border: 0; border-radius: 4px; background: var(--graphite-2); color: var(--on-dark); color-scheme: dark; }
+.adm-dialog::backdrop { background: rgba(13, 16, 18, .65); }
+.adm-dialog h2 { font-size: var(--t-lg); overflow-wrap: anywhere; }
+.adm-dialog .field { align-content: start; }
+.adm-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 3px; background: var(--graphite); }
+.adm-dialog input[type="file"]::file-selector-button { margin-right: 12px; padding: 6px 12px; border: 0; border-radius: 3px; background: var(--graphite-line); color: var(--on-dark); font: 500 var(--t-sm) var(--sans); cursor: pointer; }
+.adm-hint { color: var(--steel-light); font-size: var(--t-sm); }
+#remover .adm-hint { margin-block: 12px 20px; font-size: var(--t-base); }
+.adm-actions { display: flex; justify-content: flex-end; gap: 12px; }
+.adm-actions .btn { margin-top: 0; }
+.adm-danger { background: var(--danger); color: #fff; }
+.adm-danger:hover { background: #C9342B; }
+.btn:disabled { opacity: .6; cursor: progress; }
+
+@media (max-width: 640px) {
+  .adm-main { padding-block: 28px 64px; }
+  .adm-head .btn { width: 100%; }
+  .adm-item { grid-template-columns: 88px minmax(0, 1fr); align-items: start; }
+  .adm-item img, .adm-noimg { width: 88px; grid-row: span 3; }
+  .adm-item > :not(img, .adm-noimg) { grid-column: 2; }
+  .adm-btns { margin-left: -12px; }
+  .adm-login { margin-top: 0; }
+  .adm-dialog { padding: 20px; }
+  .adm-actions .btn { flex: 1; }
+}

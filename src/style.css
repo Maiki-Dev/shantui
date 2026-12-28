@@ -159,6 +159,10 @@ p { margin: 0; text-wrap: pretty; }
 .card h3 { font-size: var(--t-lg); }
 .card:hover h3 { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .card-type { color: var(--steel); }
+.price { margin-top: 6px; font-weight: 600; font-size: var(--t-md); font-variant-numeric: tabular-nums; }
+.price-ask { color: var(--steel); font-weight: 400; font-size: var(--t-base); }
+.d-price { margin-top: 10px; font-size: var(--t-lg); }
+.d-price.price-ask { font-size: var(--t-md); }
 .card-spec { color: var(--ink); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- Services ---------- */
@@ -233,7 +237,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .crumbs a { text-decoration: none; color: var(--ink); }
 .crumbs a:hover { text-decoration: underline; text-decoration-color: var(--yellow); text-underline-offset: 4px; }
 .d-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 48px; padding-block: 36px 32px; }
-.d-title { font-size: clamp(4rem, 2.4rem + 7vw, 9rem); font-weight: 700; line-height: .9; letter-spacing: -0.01em; }
+.d-title { font-size: clamp(4rem, 2.4rem + 7vw, 9rem); font-weight: 700; line-height: .9; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .d-title:focus { outline: none; }
 .d-type { margin-top: 12px; font-size: var(--t-md); color: var(--steel); }
 .d-type strong { color: var(--ink); font-weight: 600; }
@@ -271,6 +275,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .d-specs .tbd { color: var(--steel); font-weight: 400; font-style: italic; }
 @media (max-width: 860px) { .d-body { grid-template-columns: 1fr; padding-block: 56px; } }
 .d-services { padding-bottom: 80px; }
+.d-fig + .d-services { padding-top: 56px; }
 .d-services h2 { font-size: var(--t-lg); margin-bottom: 20px; }
 .d-svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
 .d-svc { display: grid; gap: 6px; padding: 20px 22px; text-align: left; background: var(--concrete-2); border: 0; border-left: 3px solid transparent; border-radius: 2px; color: inherit; font: inherit; cursor: pointer; transition: border-color .15s, background-color .15s; }
