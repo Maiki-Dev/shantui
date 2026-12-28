@@ -1,7 +1,7 @@
 import './style.css';
 import './admin.css';
 import { esc, imgUrl, priceText } from './fleet.js';
-import { types } from './machines.js';
+import { machines as originals, types } from './machines.js';
 
 const $ = (id) => document.getElementById(id);
 const views = ['loading', 'login', 'products'];
@@ -37,6 +37,9 @@ function render(list) {
       <button type="button" data-remove="${esc(m.id)}" aria-label="${esc(m.name)} устгах">Устгах</button>
     </div>
   </li>`).join('') || '<li class="adm-item adm-note">Бүтээгдэхүүн алга. «Бүтээгдэхүүн нэмэх» дээр дарж эхлээрэй.</li>';
+  const gone = originals.filter((o) => !list.some((m) => m.id === o.id));
+  $('restore-row').hidden = !gone.length;
+  $('restore-names').textContent = gone.map((m) => m.name).join(', ');
 }
 
 async function load() {
@@ -213,6 +216,18 @@ $('remove').addEventListener('click', async () => {
     if (!signedOut(err)) $('remover-err').textContent = err.message;
   } finally {
     $('remove').disabled = false;
+  }
+});
+
+$('restore').addEventListener('click', async () => {
+  $('restore').disabled = true;
+  try {
+    render(await api('products?restore', { method: 'POST' }));
+    $('status').textContent = 'Анхны техникүүдийг буцааж нэмлээ. Сайтад хагас минутын дотор харагдана.';
+  } catch (err) {
+    if (!signedOut(err)) $('status').textContent = err.message;
+  } finally {
+    $('restore').disabled = false;
   }
 });
 

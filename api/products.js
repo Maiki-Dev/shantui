@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '../server/auth.js';
 import { HttpError, json, routes } from '../server/http.js';
 import { readProducts, store, updateProducts } from '../server/store.js';
-import { types } from '../src/machines.js';
+import { machines as originals, types } from '../src/machines.js';
 
 const IMG = '/api/image?name=';
 const MAX_IMAGE = 4 * 1024 * 1024;
@@ -67,8 +67,12 @@ export default routes({
     return json(await readProducts(), { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=10, stale-while-revalidate=20' } });
   },
 
-  async POST(request) {
+  async POST(request, params) {
     requireAdmin(request);
+    // Put deleted original machines back, leaving everything else as it is
+    if (params.has('restore')) {
+      return json(await updateProducts((list) => [...list, ...originals.filter((o) => !list.some((m) => m.id === o.id))]));
+    }
     const { fields, image } = await readForm(request);
     if (!image) throw new HttpError(400, 'Зургаа сонгоно уу.', 'image');
     const img = await saveImage(image);

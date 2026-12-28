@@ -24,6 +24,9 @@
 .adm-btns button:hover { background: var(--concrete-2); }
 .adm-btns [data-remove] { color: var(--danger); }
 
+.adm-restore { margin-top: 24px; color: var(--steel); }
+.adm-restore button { padding: 8px 0; background: none; border: 0; color: var(--ink); font: 600 1em var(--sans); cursor: pointer; }
+
 .adm-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 28px; border: 0; border-radius: 4px; background: var(--graphite-2); color: var(--on-dark); color-scheme: dark; }
 .adm-dialog::backdrop { background: rgba(13, 16, 18, .65); }
 .adm-dialog h2 { font-size: var(--t-lg); overflow-wrap: anywhere; }
