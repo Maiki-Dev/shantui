@@ -66,7 +66,7 @@ p { margin: 0; text-wrap: pretty; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 600 1.4rem/1 var(--display); letter-spacing: 0.02em; text-decoration: none; }
 .brand-logo { height: 22px; width: auto; }
 .ftr .brand-logo { height: 26px; }
-.nav { display: flex; gap: 28px; font-size: 0.9375rem; }
+.nav { display: flex; gap: 28px; font-size: 0.9375rem; white-space: nowrap; }
 .nav a { position: relative; color: var(--steel-light); text-decoration: none; padding: 6px 0; transition: color .15s; }
 .nav a:hover, .nav a[aria-current="true"] { color: var(--on-dark); }
 .nav a[aria-current="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--yellow); }
@@ -87,6 +87,8 @@ p { margin: 0; text-wrap: pretty; }
 
 @media (max-width: 1020px) {
   .hdr-phone { display: none; }
+  .hdr-row { gap: 24px; }
+  .nav { gap: 18px; }
   .hdr-call { display: inline-flex; }
 }
 @media (max-width: 860px) {
@@ -164,6 +166,12 @@ p { margin: 0; text-wrap: pretty; }
 .d-price { margin-top: 10px; font-size: var(--t-lg); }
 .d-price.price-ask { font-size: var(--t-md); }
 .card-spec { color: var(--ink); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- Parts ---------- */
+.parts-grid { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.sec + #parts { padding-top: 0; }
+.part h3 { margin-top: 14px; overflow-wrap: anywhere; }
+.part .link { margin-top: 10px; padding-block: 6px; }
 
 /* ---------- Services ---------- */
 .svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; }

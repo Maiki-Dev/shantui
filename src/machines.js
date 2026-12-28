@@ -4,26 +4,16 @@
 // model: public/models/ доторх .glb (байвал дэлгэрэнгүй хуудсанд 3D харагдана).
 // img: public/images/ доторх файл. credit: зургийн эх сурвалж (лицензийн шаардлагаар заавал харуулна).
 
-// Төрөл → шүүлтүүрийн ангилал (index.html-ийн #tabs). Нэрс нь хүсэлтийн маягтын "Техник" сонголттой ижил байх ёстой.
-export const types = {
-  'Дугуйт ачигч': 'loader',
-  'Экскаватор': 'excavator',
-  'Сэрээт ачигч': 'loader',
-  'Замын индүү': 'roller',
-  'Жижиг ачигч': 'loader',
-  'Бульдозер': 'bulldozer',
-  'Автогрейдер': 'grader',
-  'Дамп': 'dump',
-  'Миксер': 'mixer',
-  'Үйлдвэр': 'plant',
-  'Бусад': 'other',
-};
+// Анхны төрлүүд. Админаас анх өөрчилсний дараа хадгалсан жагсаалтыг хэрэглэнэ.
+export const types = [
+  'Дугуйт ачигч', 'Экскаватор', 'Сэрээт ачигч', 'Замын индүү', 'Жижиг ачигч',
+  'Бульдозер', 'Автогрейдер', 'Дамп', 'Миксер', 'Үйлдвэр', 'Бусад',
+];
 
 export const machines = [
   {
     id: 'tl-855',
     name: 'TL-855',
-    cat: 'loader',
     type: 'Дугуйт ачигч',
     tag: 'ДААЦ 5 ТН',
     feat: true,
@@ -44,7 +34,6 @@ export const machines = [
   {
     id: 'tl-360',
     name: 'TL-360',
-    cat: 'excavator',
     type: 'Экскаватор',
     tag: '36 ТН',
     model: 'tl-360.glb',
@@ -64,7 +53,6 @@ export const machines = [
   {
     id: 'tl-30',
     name: 'TL-30',
-    cat: 'loader',
     type: 'Сэрээт ачигч',
     tag: 'ДААЦ 3 ТН',
     img: 'tl-30.jpg',
@@ -83,7 +71,6 @@ export const machines = [
   {
     id: 'tl-520',
     name: 'TL-520',
-    cat: 'roller',
     type: 'Замын индүү',
     tag: '20 ТН',
     img: 'tl-520.jpg',
@@ -102,7 +89,6 @@ export const machines = [
   {
     id: 'tl-312',
     name: 'TL-312',
-    cat: 'loader',
     type: 'Жижиг ачигч',
     tag: 'ДААЦ 1.2 ТН',
     img: 'tl-312.jpg',

@@ -11,7 +11,7 @@ const devApi = {
     process.env.LOCAL_STORE = resolve(server.config.root, '.local-data');
     process.env.ADMIN_PASSWORD ||= loadEnv('development', server.config.root, 'ADMIN_').ADMIN_PASSWORD || '';
     server.middlewares.use(async (req, res, next) => {
-      const name = req.url.match(/^\/api\/(products|session|image)(?:\?|$)/)?.[1];
+      const name = req.url.match(/^\/api\/(products|parts|types|session|image)(?:\?|$)/)?.[1];
       if (!name) return next();
       try {
         const { default: handler } = await server.ssrLoadModule(`/api/${name}.js`);

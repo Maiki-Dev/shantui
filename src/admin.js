@@ -1,7 +1,7 @@
 import './style.css';
 import './admin.css';
 import { esc, imgUrl, priceText } from './fleet.js';
-import { machines as originals, types } from './machines.js';
+import { machines as originals } from './machines.js';
 
 const $ = (id) => document.getElementById(id);
 const views = ['loading', 'login', 'products'];
@@ -24,33 +24,54 @@ async function api(path, options) {
 }
 
 // ---------- List ----------
-let products = [];
-function render(list) {
-  products = list;
-  $('count').textContent = list.length;
+const KINDS = { products: 'Техник', parts: 'Сэлбэг' }; // API name → label
+const lists = { products: [], parts: [] };
+let kind = 'products';
+
+function render() {
+  const list = lists[kind];
+  const label = KINDS[kind];
+  document.querySelectorAll('#kinds button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
+    b.querySelector('.count').textContent = lists[b.dataset.kind].length;
+  });
+  $('kind-title').textContent = label;
+  $('add').textContent = `${label} нэмэх`;
+  $('edit-types').hidden = kind !== 'products';
   $('list').innerHTML = list.map((m) => `<li class="adm-item">
     ${m.img ? `<img src="${esc(imgUrl(m))}" alt="" loading="lazy">` : '<span class="adm-noimg"></span>'}
-    <div><h2>${esc(m.name)}</h2><p class="adm-type">${esc(m.type)}</p></div>
+    <div><h2>${esc(m.name)}</h2>${m.type ? `<p class="adm-type">${esc(m.type)}</p>` : ''}</div>
     <p class="price${m.price ? '' : ' price-ask'}">${priceText(m)}</p>
     <div class="adm-btns">
       <button type="button" data-edit="${esc(m.id)}" aria-label="${esc(m.name)} засах">Засах</button>
       <button type="button" data-remove="${esc(m.id)}" aria-label="${esc(m.name)} устгах">Устгах</button>
     </div>
-  </li>`).join('') || '<li class="adm-item adm-note">Бүтээгдэхүүн алга. «Бүтээгдэхүүн нэмэх» дээр дарж эхлээрэй.</li>';
-  const gone = originals.filter((o) => !list.some((m) => m.id === o.id));
+  </li>`).join('') || `<li class="adm-item adm-note">Одоогоор хоосон байна. «${label} нэмэх» дээр дарж эхлээрэй.</li>`;
+  const gone = kind === 'products' ? originals.filter((o) => !list.some((m) => m.id === o.id)) : [];
   $('restore-row').hidden = !gone.length;
   $('restore-names').textContent = gone.map((m) => m.name).join(', ');
 }
 
 async function load() {
   try {
-    render(await api('products?admin'));
+    const [products, parts, types] = await Promise.all([api('products?admin'), api('parts?admin'), api('types?admin')]);
+    Object.assign(lists, { products, parts });
+    render();
+    renderTypes(types);
     show('products');
   } catch (e) {
     show('login');
     if (e.status !== 401) $('login-err').textContent = e.message;
   }
 }
+
+$('kinds').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  kind = b.dataset.kind;
+  $('status').textContent = '';
+  render();
+});
 
 // Session ran out while a dialog was open: back to the login form
 const signedOut = (e) => {
@@ -102,8 +123,6 @@ const setErr = (field, msg) => {
 let editing = null;
 let photo = null; // Promise<Blob> while a new file is picked
 
-$('type').innerHTML = '<option value="">Сонгоно уу</option>' + Object.keys(types).map((t) => `<option>${esc(t)}</option>`).join('');
-
 function preview(url) {
   $('preview').hidden = !url;
   if (url) $('preview').src = url;
@@ -115,11 +134,12 @@ function openEditor(m) {
   form.reset();
   ['image', 'name', 'price', 'type'].forEach((f) => setErr(f, ''));
   $('editor-err').textContent = '';
-  $('editor-title').textContent = m ? `${m.name} засах` : 'Бүтээгдэхүүн нэмэх';
+  $('editor-title').textContent = m ? `${m.name} засах` : `${KINDS[kind]} нэмэх`;
+  $('type-field').hidden = kind !== 'products';
   if (m) {
     form.elements.name.value = m.name;
     form.elements.price.value = m.price ? group(String(m.price)) : '';
-    form.elements.type.value = m.type;
+    if (m.type) form.elements.type.value = m.type;
   }
   preview(m && imgUrl(m));
   editor.showModal();
@@ -178,7 +198,7 @@ form.addEventListener('submit', async (e) => {
   setErr('image', photo || editing ? '' : 'Зургаа сонгоно уу.');
   setErr('name', name ? '' : 'Нэрээ оруулна уу.');
   setErr('price', /^\d{0,12}$/.test(price) ? '' : 'Үнийг зөвхөн тоогоор бичнэ үү.');
-  setErr('type', el.type.value ? '' : 'Төрлөө сонгоно уу.');
+  setErr('type', el.type.value || kind !== 'products' ? '' : 'Төрлөө сонгоно уу.');
   const bad = form.querySelector('[aria-invalid="true"]');
   if (bad) { bad.focus(); return; }
 
@@ -191,7 +211,8 @@ form.addEventListener('submit', async (e) => {
     body.set('price', price);
     body.set('type', el.type.value);
     if (photo) body.set('image', await photo, 'photo.jpg');
-    render(await api(editing ? 'products?id=' + encodeURIComponent(editing.id) : 'products', { method: editing ? 'PUT' : 'POST', body }));
+    lists[kind] = await api(editing ? `${kind}?id=${encodeURIComponent(editing.id)}` : kind, { method: editing ? 'PUT' : 'POST', body });
+    render();
     $('status').textContent = `«${name}» хадгалагдлаа. Сайтад хагас минутын дотор харагдана.`;
     editor.close();
   } catch (err) {
@@ -209,7 +230,8 @@ let removing = null;
 $('remove').addEventListener('click', async () => {
   $('remove').disabled = true;
   try {
-    render(await api('products?id=' + encodeURIComponent(removing.id), { method: 'DELETE' }));
+    lists[kind] = await api(`${kind}?id=${encodeURIComponent(removing.id)}`, { method: 'DELETE' });
+    render();
     $('status').textContent = `«${removing.name}» устгагдлаа.`;
     $('remover').close();
   } catch (err) {
@@ -219,10 +241,55 @@ $('remove').addEventListener('click', async () => {
   }
 });
 
+// ---------- Types ----------
+function renderTypes(types) {
+  $('type').innerHTML = '<option value="">Сонгоно уу</option>' + types.map((t) => `<option>${esc(t)}</option>`).join('');
+  $('type-list').innerHTML = types.map((t) => {
+    const n = lists.products.filter((m) => m.type === t).length;
+    return `<li><span>${esc(t)}</span>${n
+      ? `<span class="adm-hint">${n} техник</span>`
+      : `<button type="button" data-type="${esc(t)}" aria-label="${esc(t)} төрлийг устгах">Устгах</button>`}</li>`;
+  }).join('');
+}
+async function changeTypes(btn, path, options) {
+  btn.disabled = true;
+  $('types-err').textContent = '';
+  try {
+    renderTypes(await api(path, options));
+    return true;
+  } catch (err) {
+    if (!signedOut(err)) $('types-err').textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('edit-types').addEventListener('click', async () => {
+  $('types-err').textContent = '';
+  $('type-form').reset();
+  $('types').showModal();
+  // product counts may have changed since the page loaded
+  await changeTypes($('edit-types'), 'types?admin');
+});
+$('type-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('type-name').value.trim();
+  if (!name) { $('types-err').textContent = 'Төрлийн нэрээ оруулна уу.'; return; }
+  const ok = await changeTypes(e.target.querySelector('button'), 'types', { method: 'POST', body: JSON.stringify({ name }) });
+  if (ok) e.target.reset();
+  $('type-name').focus();
+});
+$('type-list').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  await changeTypes(btn, 'types?name=' + encodeURIComponent(btn.dataset.type), { method: 'DELETE' });
+  $('type-name').focus();
+});
+
 $('restore').addEventListener('click', async () => {
   $('restore').disabled = true;
   try {
-    render(await api('products?restore', { method: 'POST' }));
+    await api('products?restore', { method: 'POST' });
+    await load();
     $('status').textContent = 'Анхны техникүүдийг буцааж нэмлээ. Сайтад хагас минутын дотор харагдана.';
   } catch (err) {
     if (!signedOut(err)) $('status').textContent = err.message;
@@ -235,7 +302,7 @@ $('add').addEventListener('click', () => openEditor(null));
 $('list').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const m = products.find((x) => x.id === (b.dataset.edit || b.dataset.remove));
+  const m = lists[kind].find((x) => x.id === (b.dataset.edit || b.dataset.remove));
   if (b.dataset.edit) { openEditor(m); return; }
   removing = m;
   $('remover-title').textContent = `«${m.name}» устгах уу?`;

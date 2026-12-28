@@ -40,9 +40,16 @@
   </section>
 
   <section id="products" hidden>
+    <div class="tabs adm-kinds" id="kinds" role="group" aria-label="Юуг засах вэ">
+      <button type="button" data-kind="products" aria-pressed="true">Техник<span class="count"></span></button>
+      <button type="button" data-kind="parts" aria-pressed="false">Сэлбэг<span class="count"></span></button>
+    </div>
     <div class="adm-head">
-      <h1>Бүтээгдэхүүн <span class="adm-count" id="count"></span></h1>
-      <button type="button" class="btn btn-primary" id="add">Бүтээгдэхүүн нэмэх</button>
+      <h1 id="kind-title"></h1>
+      <div class="adm-head-btns">
+        <button type="button" class="btn btn-ghost" id="edit-types">Төрөл засах</button>
+        <button type="button" class="btn btn-primary" id="add"></button>
+      </div>
     </div>
     <p id="status" class="adm-status" role="status"></p>
     <ul id="list" class="adm-list"></ul>
@@ -73,7 +80,7 @@
         <input class="in" id="price" name="price" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-price">
         <p class="err" id="e-price"></p>
       </div>
-      <div class="field">
+      <div class="field" id="type-field">
         <label for="type">Төрөл</label>
         <select class="in" id="type" name="type" aria-describedby="e-type"></select>
         <p class="err" id="e-type"></p>
@@ -95,6 +102,23 @@
   <div class="adm-actions">
     <button type="button" class="btn btn-ghost" data-close>Болих</button>
     <button type="button" class="btn adm-danger" id="remove">Устгах</button>
+  </div>
+</dialog>
+
+<dialog id="types" class="adm-dialog" aria-labelledby="types-title">
+  <h2 id="types-title">Төрөл</h2>
+  <form id="type-form" class="adm-type-form" novalidate>
+    <div class="field">
+      <label for="type-name">Шинэ төрөл</label>
+      <input class="in" id="type-name" type="text" maxlength="40" autocomplete="off" aria-describedby="types-err">
+    </div>
+    <button type="submit" class="btn btn-primary">Нэмэх</button>
+  </form>
+  <p class="err" id="types-err" role="alert"></p>
+  <ul id="type-list" class="adm-types"></ul>
+  <p class="adm-hint">Техниктэй төрлийг устгахын тулд эхлээд тэдгээрийн төрлийг солино.</p>
+  <div class="adm-actions">
+    <button type="button" class="btn btn-ghost" data-close>Хаах</button>
   </div>
 </dialog>
 

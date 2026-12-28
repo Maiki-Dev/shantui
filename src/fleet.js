@@ -1,6 +1,8 @@
-import { machines as builtIn, services } from './machines.js';
+import { machines as builtInMachines, services, types as builtInTypes } from './machines.js';
 
-let machines = builtIn;
+let machines = builtInMachines;
+let types = builtInTypes;
+let parts = [];
 
 const ROUTE = '#/tehnik/';
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,7 +24,7 @@ function photo(m, cls) {
 const specValue = (v) => (/^\[.*\]$/.test(v) ? '<span class="tbd">Лавлана уу</span>' : esc(v));
 
 function card(m) {
-  return `<a class="card${m.feat ? ' feat' : ''}" href="${ROUTE}${m.id}" data-cat="${m.cat}">
+  return `<a class="card${m.feat ? ' feat' : ''}" href="${ROUTE}${m.id}" data-type="${esc(m.type)}">
     <div class="ph-wrap">${photo(m, 'ph' + (m.feat ? ' ph-wide' : ''))}${m.model ? '<span class="badge">3D загвартай</span>' : ''}</div>
     <div class="card-body">
       <div><h3>${esc(m.name)}</h3><p class="card-type">${esc(m.type)}</p></div>
@@ -30,6 +32,15 @@ function card(m) {
     </div>
     <p class="price${m.price ? '' : ' price-ask'}">${priceText(m)}</p>
   </a>`;
+}
+
+function partCard(p) {
+  return `<article class="part">
+    <div class="ph-wrap"><img class="ph" src="${esc(imgUrl(p))}" alt="${esc(p.name)}" loading="lazy" decoding="async"></div>
+    <h3>${esc(p.name)}</h3>
+    <p class="price${p.price ? '' : ' price-ask'}">${priceText(p)}</p>
+    <a class="link" href="#contact" data-quote-link data-service="Сэлбэг" data-part="${esc(p.name)}" aria-label="${esc(p.name)} захиалах">Захиалах</a>
+  </article>`;
 }
 
 function detail(m) {
@@ -82,12 +93,14 @@ function detail(m) {
   </nav>`;
 }
 
-// The list saved in /admin; if the server can't answer, the one built into the site
-async function loadMachines() {
+// A list saved in /admin; if the server can't answer, the one built into the site
+async function load(name, builtIn) {
   try {
-    const res = await fetch('/api/products', { signal: AbortSignal.timeout(6000) });
-    if (res.ok) machines = await res.json();
-  } catch { /* keep the built-in list */ }
+    const res = await fetch('/api/' + name, { signal: AbortSignal.timeout(6000) });
+    return res.ok ? await res.json() : builtIn;
+  } catch {
+    return builtIn;
+  }
 }
 
 export async function initFleet() {
@@ -99,24 +112,29 @@ export async function initFleet() {
 
   // Opened straight on a machine page: don't flash the home page while the list loads
   if (location.hash.startsWith(ROUTE)) home.forEach((el) => { el.hidden = true; });
-  await loadMachines();
+  [machines, types, parts] = await Promise.all([load('products', builtInMachines), load('types', builtInTypes), load('parts', [])]);
+  form.elements.machine.innerHTML = types.map((t) => `<option>${esc(t)}</option>`).join('');
 
   grid.innerHTML = machines.map(card).join('') || '<p>Одоогоор техник бүртгэгдээгүй байна.</p>';
   document.querySelector('.plate').hidden = !machines.some((m) => m.id === 'tl-855');
+  document.getElementById('parts-grid').innerHTML = parts.map(partCard).join('');
+  document.getElementById('nav-parts').hidden = !parts.length;
+  if (!parts.length) document.getElementById('parts').remove();
   const ftr = document.getElementById('ftr-fleet');
   if (ftr) ftr.innerHTML = machines.map((m) => `<li><a href="${ROUTE}${m.id}">${esc(m.name)}, ${esc(m.type.toLowerCase())}</a></li>`).join('');
 
-  // Filter tabs, with how many machines each holds; a type with none has no tab
-  const tabs = document.querySelectorAll('#tabs button');
-  tabs.forEach((btn) => {
-    const cat = btn.dataset.cat;
-    const n = machines.filter((m) => cat === 'all' || m.cat === cat).length;
-    btn.hidden = !n && cat !== 'all';
-    btn.insertAdjacentHTML('beforeend', `<span class="count">${n}</span>`);
-    btn.addEventListener('click', () => {
-      tabs.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      grid.querySelectorAll('.card').forEach((c) => { c.hidden = !(cat === 'all' || c.dataset.cat === cat); });
-    });
+  // Filter tabs: one per type that has machines, with how many it holds
+  const tabs = document.getElementById('tabs');
+  const tab = (type, label, n) => `<button type="button" data-type="${esc(type)}" aria-pressed="${!type}">${esc(label)}<span class="count">${n}</span></button>`;
+  tabs.innerHTML = tab('', 'Бүгд', machines.length) + types
+    .map((t) => [t, machines.filter((m) => m.type === t).length])
+    .filter(([, n]) => n).map(([t, n]) => tab(t, t, n)).join('');
+  tabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const { type } = btn.dataset;
+    tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    grid.querySelectorAll('.card').forEach((c) => { c.hidden = !!type && c.dataset.type !== type; });
   });
 
   const current = () => machines.find((x) => ROUTE + x.id === location.hash);

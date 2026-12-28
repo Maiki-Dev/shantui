@@ -33,13 +33,17 @@ const spy = new IntersectionObserver((entries) => {
     links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id)));
   });
 }, { rootMargin: '-45% 0px -50% 0px' });
-['fleet', 'services', 'company', 'contact'].forEach((id) => spy.observe(document.getElementById(id)));
+['fleet', 'parts', 'services', 'company', 'contact'].forEach((id) => spy.observe(document.getElementById(id)));
 
 // ---------- Quote links: preselect the service in the form ----------
 const form = $('#quote-form');
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-quote-link]');
   if (a && a.dataset.service) form.elements.service.value = a.dataset.service;
+  // ordering a part: put its name in the note, keeping what is already there
+  const line = a && a.dataset.part && 'Сэлбэг: ' + a.dataset.part;
+  const { note } = form.elements;
+  if (line && !note.value.split('\n').includes(line)) note.value = [note.value.trim(), line].filter(Boolean).join('\n');
 });
 
 // ---------- Quote form ----------
